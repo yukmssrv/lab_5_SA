@@ -1,0 +1,966 @@
+
+openapi: 3.0.3
+
+info:
+  title: Prazdny Office API
+  description: REST API информационной системы компании Праздный офис для управления заявками на закупку, мероприятиями, закупочными позициями и справочниками.
+  version: 1.0.0
+
+servers:
+  - url: /api/v1
+    description: Базовый путь API
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Applications
+    description: Операции с заявками на закупку
+  - name: Events
+    description: Операции с мероприятиями
+  - name: Positions
+    description: Операции с закупочными позициями
+  - name: Dictionaries
+    description: Получение справочных данных
+
+paths:
+
+  /applications:
+    get:
+      tags:
+        - Applications
+      summary: Получение списка заявок
+      operationId: getApplications
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Список заявок успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationListResponse'
+              example:
+                items:
+                  - id_application: 1
+                    event:
+                      id: 1
+                      code: event_001
+                      name: Книжный клуб
+                    worker:
+                      id: 1
+                      code: worker_001
+                      name: Иванов Иван Иванович
+                    status:
+                      id: 1
+                      code: formed
+                      name: Сформирована
+                total: 1
+                limit: 10
+                offset: 0
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    post:
+      tags:
+        - Applications
+      summary: Создание заявки
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+            example:
+              id_event: 1
+              id_worker: 1
+              status_id: 1
+      responses:
+        '201':
+          description: Заявка успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              example:
+                id_application: 2
+                event:
+                  id: 1
+                  code: event_001
+                  name: Книжный клуб
+                worker:
+                  id: 1
+                  code: worker_001
+                  name: Иванов Иван Иванович
+                status:
+                  id: 1
+                  code: formed
+                  name: Сформирована
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /applications/{id}:
+    get:
+      tags:
+        - Applications
+      summary: Получение заявки по идентификатору
+      operationId: getApplicationById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Заявка успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              example:
+                id_application: 1
+                event:
+                  id: 1
+                  code: event_001
+                  name: Книжный клуб
+                worker:
+                  id: 1
+                  code: worker_001
+                  name: Иванов Иван Иванович
+                status:
+                  id: 1
+                  code: formed
+                  name: Сформирована
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    patch:
+      tags:
+        - Applications
+      summary: Частичное изменение заявки
+      operationId: updateApplication
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+            example:
+              status_id: 2
+      responses:
+        '200':
+          description: Заявка успешно изменена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              example:
+                id_application: 1
+                event:
+                  id: 1
+                  code: event_001
+                  name: Книжный клуб
+                worker:
+                  id: 1
+                  code: worker_001
+                  name: Иванов Иван Иванович
+                status:
+                  id: 2
+                  code: in_progress
+                  name: В работе
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /events:
+    get:
+      tags:
+        - Events
+      summary: Получение списка мероприятий
+      operationId: getEvents
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Список мероприятий успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventListResponse'
+              example:
+                items:
+                  - id_event: 1
+                    code: event_001
+                    name: Книжный клуб
+                    event_type:
+                      id: 1
+                      code: book_club
+                      name: Книжный клуб
+                    date: '2026-12-10'
+                    time_start_and_end: '18:00-20:00'
+                    count_people: 15
+                    other_people: false
+                total: 1
+                limit: 10
+                offset: 0
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    post:
+      tags:
+        - Events
+      summary: Создание мероприятия
+      operationId: createEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreateRequest'
+            example:
+              event_type_id: 1
+              date: '2026-12-10'
+              time_start_and_end: '18:00-20:00'
+              count_people: 15
+              other_people: false
+      responses:
+        '201':
+          description: Мероприятие успешно создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+              example:
+                id_event: 2
+                code: event_002
+                name: Книжный клуб
+                event_type:
+                  id: 1
+                  code: book_club
+                  name: Книжный клуб
+                date: '2026-12-10'
+                time_start_and_end: '18:00-20:00'
+                count_people: 15
+                other_people: false
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /events/{id}:
+    get:
+      tags:
+        - Events
+      summary: Получение мероприятия по идентификатору
+      operationId: getEventById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Мероприятие успешно получено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+              example:
+                id_event: 1
+                code: event_001
+                name: Книжный клуб
+                event_type:
+                  id: 1
+                  code: book_club
+                  name: Книжный клуб
+                date: '2026-12-10'
+                time_start_and_end: '18:00-20:00'
+                count_people: 15
+                other_people: false
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    patch:
+      tags:
+        - Events
+      summary: Частичное изменение мероприятия
+      operationId: updateEvent
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventUpdateRequest'
+            example:
+              count_people: 20
+      responses:
+        '200':
+          description: Мероприятие успешно изменено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /positions:
+    get:
+      tags:
+        - Positions
+      summary: Получение списка закупочных позиций
+      operationId: getPositions
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Список закупочных позиций успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionListResponse'
+              example:
+                items:
+                  - id_position: 1
+                    id_application: 1
+                    category:
+                      id: 1
+                      code: drinks
+                      name: Напитки
+                    unit:
+                      id: 1
+                      code: pcs
+                      name: шт.
+                    name: Вода
+                    count: 10
+                    additional_requirements: Без газа
+                total: 1
+                limit: 10
+                offset: 0
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    post:
+      tags:
+        - Positions
+      summary: Создание закупочной позиции
+      operationId: createPosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionCreateRequest'
+            example:
+              id_application: 1
+              category_id: 1
+              unit_id: 1
+              name: Вода
+              count: 10
+              additional_requirements: Без газа
+      responses:
+        '201':
+          description: Закупочная позиция успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionResponse'
+              example:
+                id_position: 2
+                id_application: 1
+                category:
+                  id: 1
+                  code: drinks
+                  name: Напитки
+                unit:
+                  id: 1
+                  code: pcs
+                  name: шт.
+                name: Вода
+                count: 10
+                additional_requirements: Без газа
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /positions/{id}:
+    get:
+      tags:
+        - Positions
+      summary: Получение закупочной позиции по идентификатору
+      operationId: getPositionById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Закупочная позиция успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionResponse'
+              example:
+                id_position: 1
+                id_application: 1
+                category:
+                  id: 1
+                  code: drinks
+                  name: Напитки
+                unit:
+                  id: 1
+                  code: pcs
+                  name: шт.
+                name: Вода
+                count: 10
+                additional_requirements: Без газа
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    patch:
+      tags:
+        - Positions
+      summary: Частичное изменение закупочной позиции
+      operationId: updatePosition
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionUpdateRequest'
+            example:
+              count: 15
+      responses:
+        '200':
+          description: Закупочная позиция успешно изменена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /statuses:
+    get:
+      tags:
+        - Dictionaries
+      summary: Получение справочника статусов заявок
+      operationId: getStatuses
+      responses:
+        '200':
+          description: Список статусов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryListResponse'
+              example:
+                items:
+                  - id: 1
+                    code: formed
+                    name: Сформирована
+                  - id: 2
+                    code: in_progress
+                    name: В работе
+                  - id: 3
+                    code: approved
+                    name: Согласована
+                  - id: 4
+                    code: completed
+                    name: Выполнена
+                  - id: 5
+                    code: cancelled
+                    name: Отменена
+                  - id: 6
+                    code: rejected
+                    name: Отклонена
+
+  /event-types:
+    get:
+      tags:
+        - Dictionaries
+      summary: Получение справочника типов мероприятий
+      operationId: getEventTypes
+      responses:
+        '200':
+          description: Список типов мероприятий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryListResponse'
+              example:
+                items:
+                  - id: 1
+                    code: book_club
+                    name: Книжный клуб
+                  - id: 2
+                    code: english_club
+                    name: Разговорный клуб английского языка
+                  - id: 3
+                    code: chinese_club
+                    name: Разговорный клуб китайского языка
+                  - id: 4
+                    code: corporate_party
+                    name: Корпоративная вечеринка
+
+  /categories:
+    get:
+      tags:
+        - Dictionaries
+      summary: Получение справочника категорий товаров
+      operationId: getCategories
+      responses:
+        '200':
+          description: Список категорий товаров
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryListResponse'
+              example:
+                items:
+                  - id: 1
+                    code: drinks
+                    name: Напитки
+                  - id: 2
+                    code: food
+                    name: Еда
+                  - id: 3
+                    code: stationery
+                    name: Канцелярия
+                  - id: 4
+                    code: other
+                    name: Прочее
+
+  /units:
+    get:
+      tags:
+        - Dictionaries
+      summary: Получение справочника единиц измерения
+      operationId: getUnits
+      responses:
+        '200':
+          description: Список единиц измерения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryListResponse'
+              example:
+                items:
+                  - id: 1
+                    code: pcs
+                    name: шт.
+                  - id: 2
+                    code: kg
+                    name: кг
+                  - id: 3
+                    code: liter
+                    name: литр
+                  - id: 4
+                    code: package
+                    name: упаковка
+
+  /roles:
+    get:
+      tags:
+        - Dictionaries
+      summary: Получение справочника ролей
+      operationId: getRoles
+      responses:
+        '200':
+          description: Список ролей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryListResponse'
+              example:
+                items:
+                  - id: 1
+                    code: event_manager
+                    name: Event-менеджер
+                  - id: 2
+                    code: administrator
+                    name: Администратор
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Идентификатор объекта
+      schema:
+        type: integer
+        minimum: 1
+
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Максимальное количество объектов в ответе
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+
+    Offset:
+      name: offset
+      in: query
+      required: false
+      description: Смещение для пагинации
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+  responses:
+    ValidationError:
+      description: Ошибка валидации запроса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'
+          example:
+            detail:
+              - field: id_event
+                message: Поле id_event обязательно
+              - field: id_worker
+                message: Поле id_worker обязательно
+
+  schemas:
+
+    ReferenceObject:
+      type: object
+      required:
+        - id
+        - code
+        - name
+      properties:
+        id:
+          type: integer
+          example: 1
+        code:
+          type: string
+          example: formed
+        name:
+          type: string
+          example: Сформирована
+
+    ApplicationCreateRequest:
+      type: object
+      required:
+        - id_event
+        - id_worker
+      properties:
+        id_event:
+          type: integer
+          description: Идентификатор мероприятия
+          example: 1
+        id_worker:
+          type: integer
+          description: Идентификатор инициатора заявки
+          example: 1
+        status_id:
+          type: integer
+          description: Идентификатор статуса заявки
+          example: 1
+
+    ApplicationUpdateRequest:
+      type: object
+      properties:
+        id_event:
+          type: integer
+          example: 1
+        id_worker:
+          type: integer
+          example: 1
+        status_id:
+          type: integer
+          example: 2
+
+    ApplicationResponse:
+      type: object
+      required:
+        - id_application
+        - event
+        - worker
+        - status
+      properties:
+        id_application:
+          type: integer
+          example: 1
+        event:
+          $ref: '#/components/schemas/ReferenceObject'
+        worker:
+          $ref: '#/components/schemas/ReferenceObject'
+        status:
+          $ref: '#/components/schemas/ReferenceObject'
+
+    ApplicationListResponse:
+      type: object
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationResponse'
+        total:
+          type: integer
+          example: 100
+        limit:
+          type: integer
+          example: 10
+        offset:
+          type: integer
+          example: 0
+
+    EventCreateRequest:
+      type: object
+      required:
+        - event_type_id
+        - date
+        - time_start_and_end
+        - count_people
+        - other_people
+      properties:
+        event_type_id:
+          type: integer
+          example: 1
+        date:
+          type: string
+          format: date
+          example: '2026-12-10'
+        time_start_and_end:
+          type: string
+          example: '18:00-20:00'
+        count_people:
+          type: integer
+          minimum: 1
+          example: 15
+        other_people:
+          type: boolean
+          example: false
+
+    EventUpdateRequest:
+      type: object
+      properties:
+        event_type_id:
+          type: integer
+          example: 1
+        date:
+          type: string
+          format: date
+          example: '2026-12-10'
+        time_start_and_end:
+          type: string
+          example: '18:00-20:00'
+        count_people:
+          type: integer
+          minimum: 1
+          example: 20
+        other_people:
+          type: boolean
+          example: false
+
+    EventResponse:
+      type: object
+      required:
+        - id_event
+        - code
+        - name
+        - event_type
+        - date
+        - time_start_and_end
+        - count_people
+        - other_people
+      properties:
+        id_event:
+          type: integer
+          example: 1
+        code:
+          type: string
+          example: event_001
+        name:
+          type: string
+          example: Книжный клуб
+        event_type:
+          $ref: '#/components/schemas/ReferenceObject'
+        date:
+          type: string
+          format: date
+          example: '2026-12-10'
+        time_start_and_end:
+          type: string
+          example: '18:00-20:00'
+        count_people:
+          type: integer
+          example: 15
+        other_people:
+          type: boolean
+          example: false
+
+    EventListResponse:
+      type: object
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventResponse'
+        total:
+          type: integer
+          example: 100
+        limit:
+          type: integer
+          example: 10
+        offset:
+          type: integer
+          example: 0
+
+    PositionCreateRequest:
+      type: object
+      required:
+        - id_application
+        - category_id
+        - unit_id
+        - name
+        - count
+      properties:
+        id_application:
+          type: integer
+          example: 1
+        category_id:
+          type: integer
+          example: 1
+        unit_id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Вода
+        count:
+          type: number
+          minimum: 0.01
+          example: 10
+        additional_requirements:
+          type: string
+          nullable: true
+          example: Без газа
+
+    PositionUpdateRequest:
+      type: object
+      properties:
+        id_application:
+          type: integer
+          example: 1
+        category_id:
+          type: integer
+          example: 1
+        unit_id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Вода
+        count:
+          type: number
+          minimum: 0.01
+          example: 15
+        additional_requirements:
+          type: string
+          nullable: true
+          example: Без газа
+
+    PositionResponse:
+      type: object
+      required:
+        - id_position
+        - id_application
+        - category
+        - unit
+        - name
+        - count
+      properties:
+        id_position:
+          type: integer
+          example: 1
+        id_application:
+          type: integer
+          example: 1
+        category:
+          $ref: '#/components/schemas/ReferenceObject'
+        unit:
+          $ref: '#/components/schemas/ReferenceObject'
+        name:
+          type: string
+          example: Вода
+        count:
+          type: number
+          example: 10
+        additional_requirements:
+          type: string
+          nullable: true
+          example: Без газа
+
+    PositionListResponse:
+      type: object
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PositionResponse'
+        total:
+          type: integer
+          example: 100
+        limit:
+          type: integer
+          example: 10
+        offset:
+          type: integer
+          example: 0
+
+    DictionaryListResponse:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferenceObject'
+
+    ValidationErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+                example: id_event
+              message:
+                type: string
+                example: Поле id_event обязательно
